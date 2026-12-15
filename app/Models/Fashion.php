@@ -2,41 +2,45 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 
 class Fashion extends Model
 {
+    public const KATEGORI = ['Atasan', 'Bawahan', 'Outerwear', 'Dress', 'Sepatu', 'Aksesori'];
+
     protected $table = 'fashions';
     protected $primaryKey = 'id_fashion';
 
     protected $fillable = [
-        'gambar', 'nama_item', 'ukuran', 'warna',
-        'brand', 'kategori', 'kode_warna', 'deskripsi',
+        'gambar', 'nama_item', 'ukuran', 'warna', 'brand',
+        'kategori', 'kode_warna', 'deskripsi',
     ];
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id_fashion';
     }
 
-    public function getGambarUrlAttribute()
+    protected function kode(): Attribute
     {
-        $g = $this->gambar;
-        if (!$g) return '';
-        return str_starts_with($g, 'images/') ? asset($g) : asset('storage/' . $g);
+        return Attribute::get(fn () => 'FSH-'.str_pad((string) $this->id_fashion, 3, '0', STR_PAD_LEFT));
     }
 
-    public function getGambarRasterAttribute()
+    protected function gambarUrl(): Attribute
     {
-        $g = $this->gambar;
-        if (!$g) return null;
-        $p = str_starts_with($g, 'images/') ? public_path($g) : storage_path('app/public/' . $g);
-        if (!is_file($p)) return null;
-        return 'data:' . mime_content_type($p) . ';base64,' . base64_encode(file_get_contents($p));
+        return Attribute::get(fn () => asset($this->gambar ?: 'images/placeholder.svg'));
     }
 
-    public function getKodeAttribute()
+    protected function gambarRaster(): Attribute
     {
-        return 'KR-' . str_pad($this->id_fashion, 3, '0', STR_PAD_LEFT);
-    }}
+        return Attribute::get(function () {
+            if (! $this->gambar || ! preg_match('/\.(jpe?g|png)$/i', $this->gambar)) {
+                return null;
+            }
+            $path = public_path($this->gambar);
 
+            return is_file($path) ? $path : null;
+        });
+    }
+}
