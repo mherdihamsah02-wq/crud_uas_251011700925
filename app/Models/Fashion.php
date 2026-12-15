@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Fashion extends Model
 {
+    protected $primaryKey = 'id_fashion';
+    public function getRouteKeyName() { return 'id_fashion'; }
     protected $table = 'fashions';
     protected $primaryKey = 'id_fashion';
 
@@ -19,3 +21,4 @@ class Fashion extends Model
         return 'id_fashion';
     }
 }
+
